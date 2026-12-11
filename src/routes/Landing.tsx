@@ -745,6 +745,10 @@ export default function Landing() {
             </tbody>
           </table>
         </div>
+        <p className="mt-6 text-neutral-700 leading-relaxed max-w-2xl">
+          Všechny otázky ze sady podle kategorií a oblastí, se správnou odpovědí a vysvětlením, najdeš
+          na stránce <a href="/kapitanske-zkousky" className="text-accent underline underline-offset-2">kapitánské zkoušky</a>.
+        </p>
       </section>
 
       <section className="border-t border-neutral-200">
