@@ -406,6 +406,7 @@ const COPY_REVISIONS = [
   { date: '2026-11-06', match: p => p.path === urls.hub },
   { date: '2026-11-20', match: p => p.path === '/' || /^\/testy\/[a-z]$/.test(p.path) || ['/otazky/m/signalizace-rizeni-plavby', '/otazky/c/navigace'].includes(p.path) },
   { date: '2026-11-20', match: p => / \| Signální znak VMP /.test(p.title || '') },
+  { date: '2026-12-11', match: p => p.path === '/' || p.path === urls.hub },
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 
@@ -419,6 +420,7 @@ addPage({
   body: link => `
 <h1>Kapitánské zkoušky VMP: testy a otázky ke zkoušce</h1>
 <p class="lead">Kapitánské zkoušky (lidově taky „řidičák na loď“) je běžný název pro zkoušku vůdce malého plavidla (VMP), kterou pořádá Státní plavební správa. Teoretická část je test na počítači: každá otázka má tři možnosti a správná je vždy jedna. Tady najdeš formát testu pro každou kategorii a všechny zveřejněné otázky se správnou odpovědí a vysvětlením.</p>
+<p>Nejrychlejší příprava na VMP je zkoušet si test nanečisto: <a href="${link('/')}">testy VMP zdarma</a> v trenažéru mají stejný počet otázek, stejný čas a stejnou hranici úspěchu jako zkouška a dají se procvičovat i po oblastech.</p>
 <h2>Kategorie a formát testu</h2>
 <div class="tablewrap"><table class="wide">
 <thead><tr><th>Kategorie</th><th class="num">Otázek v testu</th><th class="num">Na úspěch</th><th class="num">Čas</th><th class="num">Otázek v sadě</th></tr></thead>
