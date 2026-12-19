@@ -28,9 +28,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const SITE = 'https://vmp-trenazer.cz'
 const REPO = 'https://github.com/davidesner/vmp-m-trainer'
 const SPS_LINKS = [
-  { href: 'https://sps.gov.cz/dok-os/zkousky', label: 'Zkoušky a soubory otázek (Státní plavební správa)' },
-  { href: 'https://sps.gov.cz/dok-os/el-podani-prehled', label: 'Elektronické podání žádosti o zkoušku' },
-  { href: 'https://terminy-zkousek.plavebniurad.cz/index.asp', label: 'Termíny zkoušek' },
+  { href: 'https://sps.gov.cz/doklady-osob/druhy-prukazu-a-opravneni/vudce-maleho-plavidla', label: 'Podmínky a průběh zkoušky vůdce malého plavidla (Státní plavební správa)' },
+  { href: 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/soubory-otazek', label: 'Soubory otázek ke zkoušce' },
+  { href: 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti', label: 'Elektronické podání žádosti o zkoušku' },
+  { href: 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/terminy-zkousek', label: 'Termíny zkoušek' },
 ]
 
 // Hand-written one-liners per category. Optional: a category missing here still gets its pages from the data.
@@ -407,6 +408,8 @@ const COPY_REVISIONS = [
   { date: '2026-11-20', match: p => p.path === '/' || /^\/testy\/[a-z]$/.test(p.path) || ['/otazky/m/signalizace-rizeni-plavby', '/otazky/c/navigace'].includes(p.path) },
   { date: '2026-11-20', match: p => / \| Signální znak VMP /.test(p.title || '') },
   { date: '2026-12-11', match: p => p.path === '/' || p.path === urls.hub },
+  // SPS moved its pages in December 2026; the links to it on the landing page and the hub point to the new addresses.
+  { date: '2026-12-19', match: p => p.path === '/' || p.path === urls.hub },
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 

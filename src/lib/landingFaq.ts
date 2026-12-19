@@ -1,6 +1,6 @@
 /**
  * Frequently asked questions on the landing page. Exam facts come from the SPS page
- * https://sps.gov.cz/dok-os/zkousky ; keep them in sync with LANDING_CATEGORIES in landingSamples.ts.
+ * https://sps.gov.cz/doklady-osob/druhy-prukazu-a-opravneni/vudce-maleho-plavidla ; keep them in sync with LANDING_CATEGORIES in landingSamples.ts.
  * `answer` is plain text (also used for the FAQPage structured data); `links` are appended as references.
  */
 export interface LandingFaqItem {
@@ -35,8 +35,8 @@ export const LANDING_FAQ: LandingFaqItem[] = [
     answer:
       'Zkoušky pořádá Státní plavební správa. Přihlásit se můžeš elektronicky, termíny zkoušek najdeš na jejím webu.',
     links: [
-      { href: 'https://sps.gov.cz/dok-os/el-podani-prehled', label: 'Elektronické podání žádosti' },
-      { href: 'https://terminy-zkousek.plavebniurad.cz/index.asp', label: 'Termíny zkoušek' },
+      { href: 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti', label: 'Elektronické podání žádosti' },
+      { href: 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/terminy-zkousek', label: 'Termíny zkoušek' },
     ],
   },
   {

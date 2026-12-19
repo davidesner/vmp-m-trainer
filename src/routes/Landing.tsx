@@ -14,8 +14,8 @@ const COFFEE_URL = 'https://buymeacoffee.com/davidesner'
 
 const SOURCES = [
   { href: 'https://sps.gov.cz/', title: 'Státní plavební správa', note: 'úřad, který zkoušky vůdce malého plavidla pořádá' },
-  { href: 'https://sps.gov.cz/dok-os/nova-opravneni-2023', title: 'Zveřejnění souborů otázek', note: 'oficiální soubory otázek ke zkouškám způsobilosti' },
-  { href: 'https://sps.gov.cz/dok-os/el-podani', title: 'Přihlášení na zkoušku vůdce malého plavidla', note: 'elektronické podání žádosti o průkaz' },
+  { href: 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/soubory-otazek', title: 'Zveřejnění souborů otázek', note: 'oficiální soubory otázek ke zkouškám způsobilosti' },
+  { href: 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti', title: 'Přihlášení na zkoušku vůdce malého plavidla', note: 'elektronické podání žádosti o průkaz' },
   { href: 'https://www.spspraha.cz/zkousky/otazky.asp?zp=M', title: 'Testové otázky SPS', note: 'odtud trenažér otázky a obrázky přebírá' },
 ]
 
@@ -375,7 +375,7 @@ const PREP_STEPS: Array<{ title: string; text: string; link?: { href: string; la
   {
     title: 'Přihlas se na zkoušku',
     text: 'Termíny a elektronickou přihlášku najdeš na webu Státní plavební správy.',
-    link: { href: 'https://sps.gov.cz/dok-os/el-podani-prehled', label: 'Přihláška na zkoušku' },
+    link: { href: 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti', label: 'Přihláška na zkoušku' },
   },
 ]
 
