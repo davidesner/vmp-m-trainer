@@ -2,6 +2,7 @@
 // Post-build step: generates the public, indexable content pages (no JavaScript) from the same data the app uses.
 //
 //   /kapitanske-zkousky                    hub: categories, topics, links to SPS
+//   /testy/priprava-na-vmp                 guide: application, fee, test format, study plan (facts from SPS)
 //   /testy/<kat>                           one page per exam category (format + topic mix)
 //   /otazky/<kat>/<oblast>                 all questions of one topic with the correct answer marked
 //   /otazky/<kat>/<oblast>/<id>            one question with its full explanation and sources
@@ -193,6 +194,8 @@ function cleanExplanation(html) {
 // URLs and helpers
 const urls = {
   hub: '/kapitanske-zkousky',
+  // Under /testy/ so the existing rewrite in vercel.json serves it.
+  guide: '/testy/priprava-na-vmp',
   category: c => `/testy/${c.slug}`,
   topic: (c, g) => `/otazky/${c.slug}/${g.id}`,
   question: (c, g, q) => `/otazky/${c.slug}/${g.id}/${q.id}`,
@@ -410,6 +413,7 @@ const COPY_REVISIONS = [
   { date: '2026-12-11', match: p => p.path === '/' || p.path === urls.hub },
   // SPS moved its pages in December 2026; the links to it on the landing page and the hub point to the new addresses.
   { date: '2026-12-19', match: p => p.path === '/' || p.path === urls.hub },
+  // Both pages got a link to the new guide /testy/priprava-na-vmp (same day as the SPS links above).
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 
@@ -434,9 +438,64 @@ ${categories.filter(c => c.note).map(c => `<p><strong>${c.id}:</strong> ${esc(c.
 <div class="cols">${categories.map(c => `<section><h3><a href="${link(urls.category(c))}">Kategorie ${c.id}</a></h3><ul class="plain">${c.groups.map(g => `<li><a href="${link(urls.topic(c, g))}">${esc(g.name)}</a> <span class="muted">${otazek(g.questions.length)}</span></li>`).join('')}</ul></section>`).join('')}</div>
 ${cta(link)}
 <h2>Přihláška a termíny</h2>
-<p>Na zkoušku se přihlašuješ u Státní plavební správy, nejjednodušeji elektronicky. Aktuální podmínky, poplatky a termíny najdeš vždy na jejím webu.</p>
+<p>Na zkoušku se přihlašuješ u Státní plavební správy, nejjednodušeji elektronicky. Co k přihlášce potřebuješ, kolik stojí poplatek a jak se na test učit, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>. Aktuální podmínky, poplatky a termíny najdeš vždy na webu úřadu.</p>
 <ul>${SPS_LINKS.map(l => `<li><a href="${l.href}" rel="noopener">${esc(l.label)}</a></li>`).join('')}</ul>
 `,
+})
+
+// Guide: how to get from the application to the licence. Facts in SPS_FACTS_NOTE come from the two SPS pages linked
+// there; re-read them when SPS changes fees or conditions and update the "ověřeno" date.
+const SPS_VMP = 'https://sps.gov.cz/doklady-osob/druhy-prukazu-a-opravneni/vudce-maleho-plavidla'
+const SPS_EAPP = 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti'
+const SPS_DATES = 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/terminy-zkousek'
+const SPS_APP = 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/zkouskova-aplikace'
+const GUIDE_VERIFIED = '2026-12-19'
+addPage({
+  path: urls.guide,
+  title: 'Příprava na zkoušku VMP: přihláška, test a jak se učit',
+  description: 'Jak se připravit na zkoušku vůdce malého plavidla (VMP): co potřebuješ k přihlášce, kolik stojí poplatek, jak vypadá test M, S a C a jak se naučit otázky zdarma.',
+  breadcrumbs: [{ name: 'Kapitánské zkoušky', path: urls.hub }, { name: 'Příprava na zkoušku VMP', path: urls.guide }],
+  lastmod: GUIDE_VERIFIED,
+  body: link => {
+    const m = categories.find(c => c.id === 'M')
+    const mSegs = m ? segmentsOf(m) : []
+    return `
+<h1>Příprava na zkoušku VMP</h1>
+<p class="lead">Ke zkoušce vůdce malého plavidla potřebuješ lékařský posudek, podanou žádost se zaplaceným poplatkem a u kategorií M a S předem složenou praktickou zkoušku. Pak už zbývá test na počítači. Níž je celý postup od přihlášky po průkaz tak, jak ho popisuje Státní plavební správa, a k němu plán, jak se naučit otázky.</p>
+<h2>Podmínky pro přihlášení</h2>
+<ul>
+<li>Věk nejméně 16 let.</li>
+<li>Lékařský posudek o zdravotní způsobilosti. Vystaví ho praktický lékař a ke dni podání žádosti nesmí být starší než 3 měsíce.</li>
+<li>Pro kategorie M a S ověření praktických dovedností u pověřené osoby. Musíš ho složit dřív, než podáš žádost, a osvědčení platí 2 roky. Pro M20 a S20 (motor do 20 kW, plachty do 20 m²) se praktická zkouška nedělá.</li>
+<li>Žádost a správní poplatek 500 Kč. Při elektronickém podání je o 20 % nižší, tedy 400 Kč.</li>
+</ul>
+<p class="source">Zdroj: Státní plavební správa, <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> a <a href="${SPS_EAPP}" rel="noopener">Elektronické žádosti</a>, ověřeno ${czDate(GUIDE_VERIFIED)}. Poplatky a podmínky se mění, před podáním žádosti si je tam zkontroluj.</p>
+<h2>Přihláška a termín zkoušky</h2>
+<p>Nejjednodušší je <a href="${SPS_EAPP}" rel="noopener">elektronická žádost na Portálu dopravy</a>. Přihlásíš se Identitou občana, poplatek zaplatíš kartou a rovnou si vybereš konkrétní termín. Papírovou žádost musíš podat nejpozději 15 pracovních dnů před termínem, o který stojíš, na pobočce v Praze, Děčíně nebo Přerově.</p>
+<p>Zkouška musí proběhnout do 3 měsíců od podání žádosti. Vypsané termíny najdeš na stránce <a href="${SPS_DATES}" rel="noopener">Termíny zkoušek</a>.</p>
+<h2>Podoba testu</h2>
+<p>Test se píše na počítači. Každá otázka má tři odpovědi a správná je jedna, za každou správnou odpověď je bod.</p>
+<div class="tablewrap"><table class="wide">
+<thead><tr><th>Kategorie</th><th class="num">Otázek v testu</th><th class="num">Na úspěch</th><th class="num">Čas</th><th class="num">Otázek k naučení</th></tr></thead>
+<tbody>${categories.map(c => `<tr><td><a href="${link(urls.category(c))}"><strong>${c.id}</strong> ${esc(c.bundle.name)}</a></td><td class="num">${c.bundle.passing.total}</td><td class="num">${c.bundle.passing.score} správně</td><td class="num">${c.bundle.passing.durationMin} min</td><td class="num">${c.bundle.questions.length}</td></tr>`).join('')}</tbody>
+</table></div>
+${categories.filter(c => c.note).map(c => `<p><strong>${c.id}:</strong> ${esc(c.note)}</p>`).join('')}
+<h2>Plán učení</h2>
+<p>Soubory otázek ke zkoušce Státní plavební správa zveřejňuje, takže si je můžeš projít všechny předem. Příprava na VMP proto znamená naučit se je a pochopit, proč je která odpověď správná.</p>
+<ol>
+<li><strong>Projdi otázky po oblastech.</strong> ${mSegs.length ? `Test kategorie M se skládá takhle: ${mSegs.map(s => `${otazek(s.count)} z ${s.groups.length > 1 ? 'oblastí' : 'oblasti'} ${s.groups.map(g => `<a href="${link(urls.topic(m, g))}">${esc(g.name)}</a>`).join(', ')}`).join('; ')}. ` : ''}Začni oblastí, ze které je v testu nejvíc otázek, a u každé otázky si přečti vysvětlení.</li>
+<li><strong>Vracej se k chybám.</strong> Otázku, kterou jsi spletl, si po pár dnech zopakuj. S účtem ti <a href="${link('/')}">trenažér</a> takové otázky podává sám, bez účtu si oblast pusť znovu.</li>
+<li><strong>Dělej testy nanečisto.</strong> Test v trenažéru má stejný počet otázek, čas i hranici úspěchu jako zkouška. Na termín se hlas, až ho opakovaně dáváš s rezervou.</li>
+<li><strong>Vyzkoušej si prostředí zkoušky.</strong> Státní plavební správa má vlastní <a href="${SPS_APP}" rel="noopener">zkouškovou aplikaci</a>, která vypadá stejně jako ostrý test. Výsledky neukládá a odpovědi nevysvětluje, na seznámení s ovládáním ale stačí.</li>
+</ol>
+${cta(link, 'Všechny otázky M, S i C s vysvětlením a testy nanečisto. Zdarma, s účtem i bez něj.')}
+<h2>Neúspěch u zkoušky</h2>
+<p>Když test nedáš, můžeš jít na opravnou zkoušku v následujícím termínu. Úspěšně ji musíš složit do 1 roku od právní moci usnesení, kterým úřad po podání žádosti přerušil řízení. Jinak řízení zastaví a podáváš novou žádost se všemi doklady.</p>
+<h2>Vydání průkazu</h2>
+<p>Průkaz dostaneš v den zkoušky, jakmile komise zpracuje výsledky. Nech si na to časovou rezervu. Kdo čekat nemůže, vyzvedne si ho později na pobočce v úředních hodinách, poštou ho po zkoušce neposílají.</p>
+<p class="source">Zdroj postupu u zkoušky: Státní plavební správa, <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> (části Zkouška, Písemný test, Postup v případě neúspěchu a Vydání průkazu), ověřeno ${czDate(GUIDE_VERIFIED)}. Počty otázek k naučení odpovídají zveřejněným souborům otázek.</p>
+`
+  },
 })
 
 for (const c of categories) {
