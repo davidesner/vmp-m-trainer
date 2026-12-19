@@ -400,6 +400,10 @@ function PrepGuide() {
           </li>
         ))}
       </ol>
+      <p className="mt-10 text-neutral-700 leading-relaxed max-w-2xl">
+        Co potřebuješ k přihlášce, kolik stojí poplatek a co dělat, když test napoprvé nevyjde, popisuje
+        návod <a href="/testy/priprava-na-vmp" className="text-accent underline underline-offset-2">příprava na zkoušku VMP</a>.
+      </p>
     </section>
   )
 }
