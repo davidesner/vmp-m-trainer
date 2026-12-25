@@ -4,7 +4,7 @@
   "sources": [
     "https://www.zakonyprolidi.cz/cs/2015-334",
     "https://app.batacanal.cz/pokyny-pro-plavbu/doklady-plavidla.html",
-    "https://sps.gov.cz/downloads/predpisy/vyhlaska-334-2015sb.pdf"
+    "https://e-sbirka.gov.cz/sb/2015/334?zalozka=text"
   ],
   "model": "claude-opus-4-7"
 }

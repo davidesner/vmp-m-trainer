@@ -406,6 +406,7 @@ const latest = categories.map(c => c.bundle.scrapedAt).filter(Boolean).sort().at
 // Days when a page's title, description or copy changed although its question data did not. The sitemap lastmod is
 // the newer of the data date and these, so search engines learn which pages to recrawl. Add a row whenever a change
 // in SEO_CHANGELOG.md touches titles, descriptions or copy; leave out changes that do not alter the text.
+const EXPL_SOURCE_FIXES = new Set('4 8 9 16 19 22 23 24 25 29 34 35 36 37 43 46 50 59 66 71 74 76 77 82 92 96 155 223'.split(' '))
 const COPY_REVISIONS = [
   { date: '2026-11-06', match: p => p.path === urls.hub },
   { date: '2026-11-20', match: p => p.path === '/' || /^\/testy\/[a-z]$/.test(p.path) || ['/otazky/m/signalizace-rizeni-plavby', '/otazky/c/navigace'].includes(p.path) },
@@ -414,6 +415,8 @@ const COPY_REVISIONS = [
   // SPS moved its pages in December 2026; the links to it on the landing page and the hub point to the new addresses.
   { date: '2026-12-19', match: p => p.path === '/' || p.path === urls.hub },
   // Both pages got a link to the new guide /testy/priprava-na-vmp (same day as the SPS links above).
+  // Dead SPS links under "Zdroje" in 28 explanations now point to e-Sbírka and the new SPS pages.
+  { date: '2026-12-25', match: p => EXPL_SOURCE_FIXES.has(p.path.match(/^\/otazky\/m\/[^/]+\/(\d+)$/)?.[1]) },
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 
