@@ -417,6 +417,7 @@ const COPY_REVISIONS = [
   // Both pages got a link to the new guide /testy/priprava-na-vmp (same day as the SPS links above).
   // Dead SPS links under "Zdroje" in 28 explanations now point to e-Sbírka and the new SPS pages.
   { date: '2026-12-25', match: p => EXPL_SOURCE_FIXES.has(p.path.match(/^\/otazky\/m\/[^/]+\/(\d+)$/)?.[1]) },
+  { date: '2026-12-25', match: p => /^\/testy\/[a-z]$/.test(p.path) },
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 
@@ -507,7 +508,7 @@ for (const c of categories) {
   // Category
   addPage({
     path: urls.category(c),
-    title: `Testy VMP kategorie ${c.id} – ${c.bundle.name}: otázky a test nanečisto`,
+    title: `Testy VMP online zdarma: kategorie ${c.id} (${c.bundle.name[0].toLowerCase()}${c.bundle.name.slice(1)})`,
     description: `Test VMP ${c.id} (${c.bundle.name}): ${otazek(p.total)}, ${p.durationMin} minut, na úspěch ${p.score} správně. Všech ${c.bundle.questions.length} otázek se správnými odpověďmi a vysvětlením, test nanečisto zdarma.`,
     breadcrumbs: [{ name: 'Kapitánské zkoušky', path: urls.hub }, { name: `Kategorie ${c.id}`, path: urls.category(c) }],
     lastmod: c.bundle.scrapedAt,
@@ -527,7 +528,7 @@ ${c.note ? `<p class="lead">${esc(c.note)}</p>` : ''}
 <tbody>${segs.map(s => `<tr><td>${s.groups.map(g => `<a href="${link(urls.topic(c, g))}">${esc(g.name)}</a>`).join('<br>')}</td><td class="num">${s.count}</td><td class="num">${s.groups.reduce((n, g) => n + g.questions.length, 0)}</td></tr>`).join('')}</tbody>
 </table></div>
 ${segs.some(s => s.groups.length > 1) ? '<p class="muted">Kde je v řádku víc oblastí, test vybírá uvedený počet otázek z nich dohromady.</p>' : ''}
-${cta(link, `Zkus si test kategorie ${c.id} nanečisto: stejný počet otázek, stejný čas a stejná hranice úspěchu jako u zkoušky.`)}
+${cta(link, `Zkus si test kategorie ${c.id} online a zdarma: stejný počet otázek, stejný čas a stejná hranice úspěchu jako u zkoušky.`)}
 <p class="source">${sourceNote(c)}</p>
 `,
   })
