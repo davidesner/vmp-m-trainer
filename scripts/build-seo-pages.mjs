@@ -453,7 +453,9 @@ const SPS_VMP = 'https://sps.gov.cz/doklady-osob/druhy-prukazu-a-opravneni/vudce
 const SPS_EAPP = 'https://sps.gov.cz/doklady-osob/zadosti-formulare-sprava-dokladu/elektronicke-zadosti'
 const SPS_DATES = 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/terminy-zkousek'
 const SPS_APP = 'https://sps.gov.cz/doklady-osob/zkousky-zpusobilosti/zkouskova-aplikace'
-const GUIDE_VERIFIED = '2026-12-19'
+// List of the 2027 exam dates issued by SPS on 30 October 2026; replace link and text when the 2028 list is out.
+const SPS_DATES_2027 = 'https://web.sps.gov.cz/predpisy/predpis.php?typ=i&id=477'
+const GUIDE_VERIFIED = '2026-12-25'
 addPage({
   path: urls.guide,
   title: 'Příprava na zkoušku VMP: přihláška, test a jak se učit',
@@ -469,7 +471,7 @@ addPage({
 <h2>Podmínky pro přihlášení</h2>
 <ul>
 <li>Věk nejméně 16 let.</li>
-<li>Lékařský posudek o zdravotní způsobilosti. Vystaví ho praktický lékař a ke dni podání žádosti nesmí být starší než 3 měsíce.</li>
+<li>Lékařský posudek o zdravotní způsobilosti. Vystaví ho zpravidla praktický lékař, u kterého jsi registrovaný, a ke dni podání žádosti nesmí být starší než 3 měsíce.</li>
 <li>Pro kategorie M a S ověření praktických dovedností u pověřené osoby. Musíš ho složit dřív, než podáš žádost, a osvědčení platí 2 roky. Pro M20 a S20 (motor do 20 kW, plachty do 20 m²) se praktická zkouška nedělá.</li>
 <li>Žádost a správní poplatek 500 Kč. Při elektronickém podání je o 20 % nižší, tedy 400 Kč.</li>
 </ul>
@@ -477,6 +479,8 @@ addPage({
 <h2>Přihláška a termín zkoušky</h2>
 <p>Nejjednodušší je <a href="${SPS_EAPP}" rel="noopener">elektronická žádost na Portálu dopravy</a>. Přihlásíš se Identitou občana, poplatek zaplatíš kartou a rovnou si vybereš konkrétní termín. Papírovou žádost musíš podat nejpozději 15 pracovních dnů před termínem, o který stojíš, na pobočce v Praze, Děčíně nebo Přerově.</p>
 <p>Zkouška musí proběhnout do 3 měsíců od podání žádosti. Vypsané termíny najdeš na stránce <a href="${SPS_DATES}" rel="noopener">Termíny zkoušek</a>.</p>
+<h3>Termíny zkoušek VMP v roce 2027</h3>
+<p>Termíny na rok 2027 už jsou vypsané. V Praze se zkouší většinou v úterý, v Děčíně a v Přerově jednou až třikrát za měsíc. V Hluboké nad Vltavou jsou zkoušky 18. až 20. května a 21. a 22. září. Konkrétní dny a časy jsou v <a href="${esc(SPS_DATES_2027)}" rel="noopener">seznamu termínů Státní plavební správy</a>. Přihlásit se můžeš jen na termín, který je nejvýš 3 měsíce po podání žádosti.</p>
 <h2>Podoba testu</h2>
 <p>Test se píše na počítači. Každá otázka má tři odpovědi a správná je jedna, za každou správnou odpověď je bod.</p>
 <div class="tablewrap"><table class="wide">
@@ -495,9 +499,10 @@ ${categories.filter(c => c.note).map(c => `<p><strong>${c.id}:</strong> ${esc(c.
 ${cta(link, 'Všechny otázky M, S i C s vysvětlením a testy nanečisto. Zdarma, s účtem i bez něj.')}
 <h2>Neúspěch u zkoušky</h2>
 <p>Když test nedáš, můžeš jít na opravnou zkoušku v následujícím termínu. Úspěšně ji musíš složit do 1 roku od právní moci usnesení, kterým úřad po podání žádosti přerušil řízení. Jinak řízení zastaví a podáváš novou žádost se všemi doklady.</p>
+<p>Když složíš jen část, třeba M, ale ne S, můžeš si nechat vystavit průkaz v rozsahu, který jsi zvládl. Nebo jdeš na opravnou zkoušku ze zbytku, tu ale musíš stihnout do 4 měsíců od podání žádosti.</p>
 <h2>Vydání průkazu</h2>
 <p>Průkaz dostaneš v den zkoušky, jakmile komise zpracuje výsledky. Nech si na to časovou rezervu. Kdo čekat nemůže, vyzvedne si ho později na pobočce v úředních hodinách, poštou ho po zkoušce neposílají.</p>
-<p class="source">Zdroj postupu u zkoušky: Státní plavební správa, <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> (části Zkouška, Písemný test, Postup v případě neúspěchu a Vydání průkazu), ověřeno ${czDate(GUIDE_VERIFIED)}. Počty otázek k naučení odpovídají zveřejněným souborům otázek.</p>
+<p class="source">Zdroj postupu u zkoušky: Státní plavební správa, <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> (části Zkouška, Písemný test, Postup v případě neúspěchu, Vydání průkazu a Informace o organizaci zkoušek), ověřeno ${czDate(GUIDE_VERIFIED)}. Počty otázek k naučení odpovídají zveřejněným souborům otázek.</p>
 `
   },
 })
@@ -529,6 +534,7 @@ ${c.note ? `<p class="lead">${esc(c.note)}</p>` : ''}
 </table></div>
 ${segs.some(s => s.groups.length > 1) ? '<p class="muted">Kde je v řádku víc oblastí, test vybírá uvedený počet otázek z nich dohromady.</p>' : ''}
 ${cta(link, `Zkus si test kategorie ${c.id} online a zdarma: stejný počet otázek, stejný čas a stejná hranice úspěchu jako u zkoušky.`)}
+<p>Co potřebuješ k přihlášce, kolik stojí poplatek a kdy se zkouší, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
 <p class="source">${sourceNote(c)}</p>
 `,
   })
