@@ -3,6 +3,7 @@
 //
 //   /kapitanske-zkousky                    hub: categories, topics, links to SPS
 //   /testy/priprava-na-vmp                 guide: application, fee, test format, study plan (facts from SPS)
+//   /testy/vzorovy-test-vmp                one full sample test of category M, answers behind a click
 //   /testy/<kat>                           one page per exam category (format + topic mix)
 //   /otazky/<kat>/<oblast>                 all questions of one topic with the correct answer marked
 //   /otazky/<kat>/<oblast>/<id>            one question with its full explanation and sources
@@ -116,6 +117,9 @@ ul.plain li{padding:4px 0}
 .qfoot{display:flex;flex-wrap:wrap;gap:4px 18px;justify-content:space-between;margin:10px 0 0;font-size:.9rem}
 .qfoot a{text-decoration:none}
 .qfoot a:hover{text-decoration:underline}
+.ans{margin:10px 0 0}
+.ans summary{cursor:pointer;color:var(--accent);font-size:.95rem}
+.ans p{margin:8px 0 0;background:var(--green-light);box-shadow:inset 3px 0 0 var(--green);border-radius:8px;padding:8px 12px}
 .expl{margin-top:32px;border-top:1px solid #e5e5e5}
 .exh{margin-top:28px}
 .explbody{overflow-x:auto}
@@ -196,6 +200,7 @@ const urls = {
   hub: '/kapitanske-zkousky',
   // Under /testy/ so the existing rewrite in vercel.json serves it.
   guide: '/testy/priprava-na-vmp',
+  sampleTest: '/testy/vzorovy-test-vmp',
   category: c => `/testy/${c.slug}`,
   topic: (c, g) => `/otazky/${c.slug}/${g.id}`,
   question: (c, g, q) => `/otazky/${c.slug}/${g.id}/${q.id}`,
@@ -392,11 +397,35 @@ function displayOrder(c, q) {
   return out
 }
 
-function optionsList(c, q, compact = false) {
+function optionsList(c, q, compact = false, hideAnswer = false) {
   return `<ul class="opts">${displayOrder(c, q).map(o => {
-    const ok = o.key === q.correct
+    const ok = !hideAnswer && o.key === q.correct
     return `<li class="${ok ? 'ok' : ''}"><span class="mark" aria-hidden="true">${ok ? '✓' : '·'}</span><span class="otext">${esc(o.text)}${o.image ? img(o.image, `Možnost k otázce č. ${q.id}: ${o.text}`, 'oimg', { maxHeight: 120 }) : ''}</span>${ok ? `<span class="badge">${compact ? 'správně' : 'správná odpověď'}</span>` : ''}</li>`
   }).join('')}</ul>`
+}
+
+/**
+ * One test of the real length. testStructure says how many questions come from which topics; SPS does not publish that
+ * split, so the page must not present it as official. The pick is
+ * seeded by the question id, so the page stays the same between builds and changes only when the question set does.
+ */
+function sampleTest(c) {
+  const weight = q => {
+    let h = [...`vzorovy-test-${c.id}-${q.id}`].reduce((x, ch) => Math.imul(x ^ ch.charCodeAt(0), 16777619) >>> 0, 2166136261)
+    // Ids that differ only in the last digit would stay next to each other without this final mix.
+    h = Math.imul(h ^ (h >>> 16), 2246822507)
+    h = Math.imul(h ^ (h >>> 13), 3266489909)
+    return (h ^ (h >>> 16)) >>> 0
+  }
+  return segmentsOf(c).map(s => ({
+    groups: s.groups,
+    questions: s.groups
+      .flatMap(g => g.questions.map(q => ({ g, q })))
+      // The answer is revealed as text, so it has to exist; skip questions whose options are only pictures.
+      .filter(({ q }) => q.explanation && q.options.every(o => o.text))
+      .sort((a, b) => weight(a.q) - weight(b.q) || a.q.id - b.q.id)
+      .slice(0, s.count),
+  }))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -418,6 +447,8 @@ const COPY_REVISIONS = [
   // Dead SPS links under "Zdroje" in 28 explanations now point to e-Sbírka and the new SPS pages.
   { date: '2026-12-25', match: p => EXPL_SOURCE_FIXES.has(p.path.match(/^\/otazky\/m\/[^/]+\/(\d+)$/)?.[1]) },
   { date: '2026-12-25', match: p => /^\/testy\/[a-z]$/.test(p.path) },
+  // New sample test page, linked from the hub, the guide and category M; repointed ERC source on question 381.
+  { date: '2027-01-01', match: p => [urls.hub, urls.guide, urls.sampleTest, '/testy/m', '/otazky/m/zaklady-prvni-pomoci/381'].includes(p.path) },
 ]
 const sitemapLastmod = p => [p.lastmod, ...COPY_REVISIONS.filter(r => r.match(p)).map(r => r.date)].filter(Boolean).map(isoDay).sort().at(-1)
 
@@ -431,7 +462,7 @@ addPage({
   body: link => `
 <h1>Kapitánské zkoušky VMP: testy a otázky ke zkoušce</h1>
 <p class="lead">Kapitánské zkoušky (lidově taky „řidičák na loď“) je běžný název pro zkoušku vůdce malého plavidla (VMP), kterou pořádá Státní plavební správa. Teoretická část je test na počítači: každá otázka má tři možnosti a správná je vždy jedna. Tady najdeš formát testu pro každou kategorii a všechny zveřejněné otázky se správnou odpovědí a vysvětlením.</p>
-<p>Nejrychlejší příprava na VMP je zkoušet si test nanečisto: <a href="${link('/')}">testy VMP zdarma</a> v trenažéru mají stejný počet otázek, stejný čas a stejnou hranici úspěchu jako zkouška a dají se procvičovat i po oblastech.</p>
+<p>Nejrychlejší příprava na VMP je zkoušet si test nanečisto: <a href="${link('/')}">testy VMP zdarma</a> v trenažéru mají stejný počet otázek, stejný čas a stejnou hranici úspěchu jako zkouška a dají se procvičovat i po oblastech. Jak test vypadá, uvidíš hned bez spouštění trenažéru: <a href="${link(urls.sampleTest)}">vzorový test VMP se správnými odpověďmi</a>.</p>
 <h2>Kategorie a formát testu</h2>
 <div class="tablewrap"><table class="wide">
 <thead><tr><th>Kategorie</th><th class="num">Otázek v testu</th><th class="num">Na úspěch</th><th class="num">Čas</th><th class="num">Otázek v sadě</th></tr></thead>
@@ -482,7 +513,7 @@ addPage({
 <h3>Termíny zkoušek VMP v roce 2027</h3>
 <p>Termíny na rok 2027 už jsou vypsané. V Praze se zkouší většinou v úterý, v Děčíně a v Přerově jednou až třikrát za měsíc. V Hluboké nad Vltavou jsou zkoušky 18. až 20. května a 21. a 22. září. Konkrétní dny a časy jsou v <a href="${esc(SPS_DATES_2027)}" rel="noopener">seznamu termínů Státní plavební správy</a>. Přihlásit se můžeš jen na termín, který je nejvýš 3 měsíce po podání žádosti.</p>
 <h2>Podoba testu</h2>
-<p>Test se píše na počítači. Každá otázka má tři odpovědi a správná je jedna, za každou správnou odpověď je bod.</p>
+<p>Test se píše na počítači. Každá otázka má tři odpovědi a správná je jedna, za každou správnou odpověď je bod. Jeden celý test kategorie M si můžeš projít na stránce <a href="${link(urls.sampleTest)}">vzorový test VMP</a>.</p>
 <div class="tablewrap"><table class="wide">
 <thead><tr><th>Kategorie</th><th class="num">Otázek v testu</th><th class="num">Na úspěch</th><th class="num">Čas</th><th class="num">Otázek k naučení</th></tr></thead>
 <tbody>${categories.map(c => `<tr><td><a href="${link(urls.category(c))}"><strong>${c.id}</strong> ${esc(c.bundle.name)}</a></td><td class="num">${c.bundle.passing.total}</td><td class="num">${c.bundle.passing.score} správně</td><td class="num">${c.bundle.passing.durationMin} min</td><td class="num">${c.bundle.questions.length}</td></tr>`).join('')}</tbody>
@@ -506,6 +537,45 @@ ${cta(link, 'Všechny otázky M, S i C s vysvětlením a testy nanečisto. Zdarm
 `
   },
 })
+
+// Sample test: one full category M test to try right on the page, with the answers behind a click (no JavaScript).
+{
+  const c = categories.find(x => x.id === 'M')
+  const parts = sampleTest(c)
+  const p = c.bundle.passing
+  const picked = parts.reduce((n, s) => n + s.questions.length, 0)
+  if (picked !== p.total) throw new Error(`build-seo-pages: sample test has ${picked} questions instead of ${p.total}`)
+  let n = 0
+  addPage({
+    path: urls.sampleTest,
+    title: `Vzorový test VMP online: ${otazek(p.total)} se správnými odpověďmi`,
+    description: `Vzorový test na průkaz vůdce malého plavidla (VMP), kategorie M: ${otazek(p.total)} ze zveřejněné sady SPS. Správná odpověď po kliknutí, vysvětlení ke každé.`,
+    breadcrumbs: [{ name: 'Kapitánské zkoušky', path: urls.hub }, { name: `Kategorie ${c.id}`, path: urls.category(c) }, { name: 'Vzorový test VMP', path: urls.sampleTest }],
+    lastmod: c.bundle.scrapedAt,
+    body: link => `
+<h1>Vzorový test VMP: vůdce malého plavidla</h1>
+<p class="lead">Jeden celý test kategorie M, který si projdeš rovnou na stránce. Má ${otazek(p.total)}, stejně jako ostrý test. U zkoušky na něj máš ${p.durationMin} minut a potřebuješ aspoň ${p.score} správných odpovědí.</p>
+<p>U každé otázky je správná jedna odpověď ze tří. Vyber si, pak klikni na „Ukázat správnou odpověď“ a počítej si body. Otázky jsou ze zveřejněné sady Státní plavební správy, výběr a rozdělení po oblastech jsou naše.</p>
+<p class="source">${sourceNote(c)} Podoba testu: <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> na webu SPS.</p>
+${parts.map(s => `<h2>${s.groups.map(g => esc(g.name)).join(', ')} <span class="h1sub">${otazek(s.questions.length)}</span></h2>
+<ol class="qlist" start="${n + 1}">${s.questions.map(({ g, q }) => `
+<li class="q">
+<div class="qhead"><span class="qnum">${++n}.</span><strong>${esc(q.text)}</strong></div>
+${q.image ? img(q.image, `Obrázek k otázce č. ${q.id}: ${q.text}`, 'qimg', { maxHeight: 220 }) : ''}
+${optionsList(c, q, false, true)}
+<details class="ans"><summary>Ukázat správnou odpověď</summary><p>${esc(q.options.find(o => o.key === q.correct).text)} <a href="${link(urls.question(c, g, q))}">Proč? Vysvětlení otázky č. ${q.id}</a></p></details>
+</li>`).join('')}
+</ol>`).join('\n')}
+<h2>Vyhodnocení</h2>
+<p>S ${p.score} a více správnými odpověďmi bys u zkoušky prošel. Jeden test ale ukáže jen malou část: v sadě kategorie M je ${otazek(c.bundle.questions.length)} a u zkoušky dostaneš jiný výběr.</p>
+${cta(link, 'V trenažéru dostaneš pokaždé jiný test, s časem a vyhodnocením. Zdarma, s účtem i bez něj.')}
+<h2>Správné odpovědi na všechny otázky</h2>
+<p>Celou sadu kategorie M máš rozdělenou po oblastech, u každé otázky je vyznačená správná odpověď:</p>
+<ul>${c.groups.map(g => `<li><a href="${link(urls.topic(c, g))}">${esc(g.name)}</a> <span class="muted">${otazek(g.questions.length)}</span></li>`).join('')}</ul>
+<p>Další kategorie mají vlastní testy: ${categories.filter(x => x !== c).map(x => `<a href="${link(urls.category(x))}">testy kategorie ${x.id}</a> (${esc(x.bundle.name[0].toLowerCase() + x.bundle.name.slice(1))})`).join(' a ')}. Jak se přihlásit a co k tomu potřebuješ, popisuje <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
+`,
+  })
+}
 
 for (const c of categories) {
   const segs = segmentsOf(c)
@@ -534,7 +604,7 @@ ${c.note ? `<p class="lead">${esc(c.note)}</p>` : ''}
 </table></div>
 ${segs.some(s => s.groups.length > 1) ? '<p class="muted">Kde je v řádku víc oblastí, test vybírá uvedený počet otázek z nich dohromady.</p>' : ''}
 ${cta(link, `Zkus si test kategorie ${c.id} online a zdarma: stejný počet otázek, stejný čas a stejná hranice úspěchu jako u zkoušky.`)}
-<p>Co potřebuješ k přihlášce, kolik stojí poplatek a kdy se zkouší, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
+${c.id === 'M' ? `<p>Na co se v testu ptají, ukazuje <a href="${link(urls.sampleTest)}">vzorový test VMP s odpověďmi</a>: ${otazek(p.total)}, stejně jako u zkoušky.</p>\n` : ''}<p>Co potřebuješ k přihlášce, kolik stojí poplatek a kdy se zkouší, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
 <p class="source">${sourceNote(c)}</p>
 `,
   })
