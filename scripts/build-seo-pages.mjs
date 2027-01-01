@@ -405,7 +405,8 @@ function optionsList(c, q, compact = false, hideAnswer = false) {
 }
 
 /**
- * One test put together like the real one: testStructure says how many questions come from which topics. The pick is
+ * One test of the real length. testStructure says how many questions come from which topics; SPS does not publish that
+ * split, so the page must not present it as official. The pick is
  * seeded by the question id, so the page stays the same between builds and changes only when the question set does.
  */
 function sampleTest(c) {
@@ -548,13 +549,13 @@ ${cta(link, 'Všechny otázky M, S i C s vysvětlením a testy nanečisto. Zdarm
   addPage({
     path: urls.sampleTest,
     title: `Vzorový test VMP online: ${otazek(p.total)} se správnými odpověďmi`,
-    description: `Vzorový test na průkaz vůdce malého plavidla (VMP), kategorie M: ${otazek(p.total)} ve stejném složení jako u zkoušky. Správná odpověď po kliknutí, vysvětlení ke každé.`,
+    description: `Vzorový test na průkaz vůdce malého plavidla (VMP), kategorie M: ${otazek(p.total)} ze zveřejněné sady SPS. Správná odpověď po kliknutí, vysvětlení ke každé.`,
     breadcrumbs: [{ name: 'Kapitánské zkoušky', path: urls.hub }, { name: `Kategorie ${c.id}`, path: urls.category(c) }, { name: 'Vzorový test VMP', path: urls.sampleTest }],
     lastmod: c.bundle.scrapedAt,
     body: link => `
 <h1>Vzorový test VMP: vůdce malého plavidla</h1>
-<p class="lead">Jeden celý test kategorie M, který si projdeš rovnou na stránce. Má ${otazek(p.total)} ve stejném složení jako ostrý test. U zkoušky na něj máš ${p.durationMin} minut a potřebuješ aspoň ${p.score} správných odpovědí.</p>
-<p>U každé otázky je správná jedna odpověď ze tří. Vyber si, pak klikni na „Ukázat správnou odpověď“ a počítej si body. Otázky jsou ze zveřejněné sady Státní plavební správy, výběr je náš.</p>
+<p class="lead">Jeden celý test kategorie M, který si projdeš rovnou na stránce. Má ${otazek(p.total)}, stejně jako ostrý test. U zkoušky na něj máš ${p.durationMin} minut a potřebuješ aspoň ${p.score} správných odpovědí.</p>
+<p>U každé otázky je správná jedna odpověď ze tří. Vyber si, pak klikni na „Ukázat správnou odpověď“ a počítej si body. Otázky jsou ze zveřejněné sady Státní plavební správy, výběr a rozdělení po oblastech jsou naše.</p>
 <p class="source">${sourceNote(c)} Podoba testu: <a href="${SPS_VMP}" rel="noopener">Vůdce malého plavidla</a> na webu SPS.</p>
 ${parts.map(s => `<h2>${s.groups.map(g => esc(g.name)).join(', ')} <span class="h1sub">${otazek(s.questions.length)}</span></h2>
 <ol class="qlist" start="${n + 1}">${s.questions.map(({ g, q }) => `
@@ -603,7 +604,7 @@ ${c.note ? `<p class="lead">${esc(c.note)}</p>` : ''}
 </table></div>
 ${segs.some(s => s.groups.length > 1) ? '<p class="muted">Kde je v řádku víc oblastí, test vybírá uvedený počet otázek z nich dohromady.</p>' : ''}
 ${cta(link, `Zkus si test kategorie ${c.id} online a zdarma: stejný počet otázek, stejný čas a stejná hranice úspěchu jako u zkoušky.`)}
-${c.id === 'M' ? `<p>Na co se v testu ptají, ukazuje <a href="${link(urls.sampleTest)}">vzorový test VMP s odpověďmi</a>: ${otazek(p.total)} ve stejném složení jako u zkoušky.</p>\n` : ''}<p>Co potřebuješ k přihlášce, kolik stojí poplatek a kdy se zkouší, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
+${c.id === 'M' ? `<p>Na co se v testu ptají, ukazuje <a href="${link(urls.sampleTest)}">vzorový test VMP s odpověďmi</a>: ${otazek(p.total)}, stejně jako u zkoušky.</p>\n` : ''}<p>Co potřebuješ k přihlášce, kolik stojí poplatek a kdy se zkouší, popisuje návod <a href="${link(urls.guide)}">příprava na zkoušku VMP</a>.</p>
 <p class="source">${sourceNote(c)}</p>
 `,
   })
